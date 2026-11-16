@@ -263,8 +263,11 @@ export default function Layout() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                   >
-                    <Link to="/tutorials?filter=free">Free Tutorials</Link>
-                    <Link to="/tutorials?filter=paid">Paid Tutorials</Link>
+                    {tutorialCategories.map((cat) => (
+                      <Link key={cat.id} to={`/tutorials?category=${encodeURIComponent(cat.name)}`}>
+                        {formatCategoryLabel(cat.name)}
+                      </Link>
+                    ))}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -445,20 +448,16 @@ export default function Layout() {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.2 }}
                     >
-                      <Link
-                        to="/tutorials?filter=free"
-                        onClick={closeMobileMenu}
-                        className="mobile-nav__sub"
-                      >
-                        Free Tutorials
-                      </Link>
-                      <Link
-                        to="/tutorials?filter=paid"
-                        onClick={closeMobileMenu}
-                        className="mobile-nav__sub"
-                      >
-                        Paid Tutorials
-                      </Link>
+                      {tutorialCategories.map((cat) => (
+                        <Link
+                          key={cat.id}
+                          to={`/tutorials?category=${encodeURIComponent(cat.name)}`}
+                          onClick={closeMobileMenu}
+                          className="mobile-nav__sub"
+                        >
+                          {formatCategoryLabel(cat.name)}
+                        </Link>
+                      ))}
                     </motion.div>
                   )}
                 </AnimatePresence>

@@ -11,16 +11,19 @@ import ScrollReveal from '../components/ScrollReveal'
 
 export default function Tutorials() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const rawFilter = (searchParams.get('filter') || searchParams.get('category') || 'all').toLowerCase()
-  const initialFilter = ['all', 'free', 'paid'].includes(rawFilter) ? rawFilter : 'all'
-  const [activeFilter, setActiveFilter] = useState(initialFilter)
+  const categoryParam = searchParams.get('category') || ''
+  const filterParam = searchParams.get('filter') || 'all'
+  const [activeCategory, setActiveCategory] = useState(categoryParam)
+  const [activeFilter, setActiveFilter] = useState(['all', 'free', 'paid'].includes(filterParam.toLowerCase()) ? filterParam.toLowerCase() : 'all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [categories, setCategories] = useState([])
   const { toggleWishlist, isInWishlist } = useWishlist()
   const { isLoggedIn, openLoginModal } = useAuth()
   const { isUnlocked } = useLearning()
 
   useEffect(() => {
-    const f = (searchParams.get('filter') || searchParams.get('category') || 'all').toLowerCase()
+    setActiveCategory(searchParams.get('category') || '')
+    const f = (searchParams.get('filter') || 'all').toLowerCase()
     setActiveFilter(['all', 'free', 'paid'].includes(f) ? f : 'all')
   }, [searchParams])
 
@@ -29,6 +32,9 @@ export default function Tutorials() {
 
   useEffect(() => {
     loadTutorials()
+    fetchCategories('TUTORIAL')
+      .then((cats) => setCategories(Array.isArray(cats) ? cats : []))
+      .catch(() => setCategories([]))
   }, [])
 
   const loadTutorials = async () => {
@@ -50,10 +56,15 @@ export default function Tutorials() {
         activeFilter === 'all' ||
         (activeFilter === 'free' && price === 0) ||
         (activeFilter === 'paid' && price > 0)
+      
+      const matchesCategory =
+        !activeCategory ||
+        (tut.category && tut.category.toLowerCase() === activeCategory.toLowerCase())
+
       const matchesSearch = tut.title.toLowerCase().includes(searchQuery.toLowerCase())
-      return matchesFilter && matchesSearch
+      return matchesFilter && matchesCategory && matchesSearch
     })
-  }, [activeFilter, searchQuery, tutorials])
+  }, [activeFilter, activeCategory, searchQuery, tutorials])
 
   return (
     <div className="page">
@@ -87,16 +98,15 @@ export default function Tutorials() {
                 className={`chip${activeFilter === tab.key ? ' is-active' : ''}`}
                 onClick={() => {
                   setActiveFilter(tab.key)
-                  if (tab.key === 'all') {
-                    setSearchParams({})
-                  } else {
-                    setSearchParams({ filter: tab.key })
-                  }
+                  const next = {}
+                  if (activeCategory) next.category = activeCategory
+                  if (tab.key !== 'all') next.filter = tab.key
+                  setSearchParams(next)
                 }}
               >
                 {activeFilter === tab.key && (
                   <motion.div
-                    layoutId="categoryIndicator"
+                    layoutId="filterIndicator"
                     style={{
                       position: 'absolute', inset: 0, background: '#fff',
                       borderRadius: 999, boxShadow: '0 2px 8px rgba(0,0,0,0.06)', zIndex: -1,
