@@ -1,6 +1,6 @@
-// Prefer same-origin /api (Vite proxy). Fall back to direct backend URL.
+// Prefer same-origin /api (Vite proxy in dev, Express in production).
 const API_URL = import.meta.env.VITE_API_URL || '/api';
-const API_FALLBACK = 'http://localhost:3001/api';
+const API_FALLBACK = import.meta.env.DEV ? 'http://localhost:3001/api' : '';
 
 const readError = async (response, fallback) => {
   try {
@@ -11,10 +11,12 @@ const readError = async (response, fallback) => {
   }
 };
 
-/** Try primary API URL, then localhost backend — avoids Brave/proxy misses. */
+/** Try primary API URL, then localhost backend in dev — avoids Brave/proxy misses. */
 const apiFetch = async (path, options) => {
   const pathWithSlash = path.startsWith('/') ? path : `/${path}`;
-  const urls = [`${API_URL}${pathWithSlash}`, `${API_FALLBACK}${pathWithSlash}`];
+  const urls = API_FALLBACK
+    ? [`${API_URL}${pathWithSlash}`, `${API_FALLBACK}${pathWithSlash}`]
+    : [`${API_URL}${pathWithSlash}`];
   let lastError;
   for (const url of urls) {
     try {

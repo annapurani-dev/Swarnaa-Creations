@@ -1,3 +1,8 @@
+const path = require('path');
+const dotenv = require('dotenv');
+dotenv.config({ path: path.join(__dirname, '../.env') });
+dotenv.config({ path: path.join(__dirname, '.env') });
+
 const { PrismaClient } = require('@prisma/client');
 const crypto = require('crypto');
 const { promisify } = require('util');

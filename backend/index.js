@@ -1,10 +1,16 @@
-require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
+const dotenv = require('dotenv');
+
+// Load environment variables from root .env first, then backend/.env as fallback
+dotenv.config({ path: path.join(__dirname, '../.env') });
+dotenv.config({ path: path.join(__dirname, '.env') });
+
 const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
 const { PrismaClient } = require('@prisma/client');
 const multer = require('multer');
-const path = require('path');
 const { promisify } = require('util');
 
 const prisma = new PrismaClient();
@@ -37,7 +43,7 @@ const publicUser = (user) => ({
 
 const UPI_ID = process.env.UPI_ID || 'swarnaa@bank';
 const UPI_PAYEE_NAME = process.env.UPI_PAYEE_NAME || 'Swarnaa Creations';
-const PUBLIC_BASE = `http://localhost:${process.env.PORT || 3001}`;
+const PUBLIC_BASE = (process.env.PUBLIC_URL || '').replace(/\/+$/, '');
 
 // Default admin account (override with ADMIN_EMAIL / ADMIN_PASSWORD in .env)
 const DEFAULT_ADMIN = {
@@ -92,13 +98,19 @@ const buildUpiDeepLink = ({ amount, orderRef }) => {
   return `upi://pay?${params.toString()}`;
 };
 
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json());
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsDir));
 
 // Configure Multer for file uploads
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'uploads/'),
+  destination: (req, file, cb) => cb(null, uploadsDir),
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
@@ -1092,7 +1104,7 @@ const toHeroImage = (row) => ({
   sortOrder: row.sortOrder,
   imageUrl: row.imageUrl.startsWith('http')
     ? row.imageUrl
-    : `http://localhost:${process.env.PORT || 3001}${row.imageUrl}`,
+    : `${PUBLIC_BASE}${row.imageUrl}`,
   createdAt: row.createdAt
 });
 
@@ -1563,8 +1575,8 @@ const PORT = process.env.PORT || 3001;
 ensureDefaultAdmin()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`Backend server running on http://localhost:${PORT}`);
-      console.log(`Admin login: ${DEFAULT_ADMIN.email} / ${DEFAULT_ADMIN.password}`);
+      console.log(`Server listening on port ${PORT}`);
+      console.log(`Admin login: ${DEFAULT_ADMIN.email}`);
     });
   })
   .catch((err) => {

@@ -1,15 +1,20 @@
 {
   "name": "swarnaa-creations",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
+  "main": "backend/index.js",
   "scripts": {
     "dev": "vite",
+    "dev:all": "node backend/dev.js",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "server": "node backend/index.js",
-    "start": "npm run build && node backend/index.js"
+    "start": "node backend/start.js",
+    "postinstall": "npm --prefix backend install && npm --prefix backend run generate",
+    "db:push": "npm --prefix backend run db:push",
+    "db:seed": "node backend/seed.js"
   },
   "dependencies": {
     "framer-motion": "^13.4.0",
