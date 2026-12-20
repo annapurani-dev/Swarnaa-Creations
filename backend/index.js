@@ -1552,6 +1552,15 @@ app.patch('/api/custom-requests/:id/status', async (req, res) => {
 
 
 
+app.get('/api/health', async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ ok: true, db: true });
+  } catch (error) {
+    res.status(503).json({ ok: false, db: false, error: error.message });
+  }
+});
+
 // Serve frontend static build if available
 const frontendDistPath = path.join(__dirname, '../dist');
 app.use(express.static(frontendDistPath));
@@ -1572,14 +1581,13 @@ app.use((req, res, next) => {
 
 const PORT = process.env.PORT || 3001;
 
-ensureDefaultAdmin()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Server listening on port ${PORT}`);
-      console.log(`Admin login: ${DEFAULT_ADMIN.email}`);
+app.listen(PORT, () => {
+  console.log(`Server listening on port ${PORT}`);
+  ensureDefaultAdmin()
+    .then(() => {
+      console.log(`Admin ready: ${DEFAULT_ADMIN.email}`);
+    })
+    .catch((err) => {
+      console.error('Database/admin setup skipped (check DATABASE_URL and run "npm run db:push"):', err.message);
     });
-  })
-  .catch((err) => {
-    console.error('Failed to ensure default admin:', err);
-    process.exit(1);
-  });
+});
