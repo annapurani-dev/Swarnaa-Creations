@@ -32,3 +32,15 @@ backend/prisma/*.db-journal
 # Local DB dumps (may contain user hashes / data)
 *.sql
 backend/swarnaadb*.sql
+
+# Non-deployment / local design & AI tool files
+coming-soon.html
+emblem.png
+/favicon.ico
+Logo.png
+Logo Name PNG.png
+PNG Logo.png
+backend/.agents/
+backend/.claude/
+backend/.cursor/
+backend/.devin/
